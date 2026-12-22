@@ -1,0 +1,9 @@
+id,nama,harga,foto_url,kategori,stok,deskripsi,aktif
+P001,Kopi Susu Gula Aren,18000,https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=800&q=70,Minuman,24,"Kopi susu dengan gula aren, creamy dan segar.",TRUE
+P002,Es Teh Lemon,10000,https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=70,Minuman,30,Teh hitam segar dengan perasan lemon asli.,TRUE
+P003,Roti Coklat,12000,https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=70,Makanan,15,Roti lembut dengan isian coklat lumer.,TRUE
+P004,Croissant Mentega,16000,https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=70,Makanan,8,Croissant renyah berlapis dengan aroma mentega.,TRUE
+P005,Granola Bowl,28000,https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=800&q=70,Makanan,0,"Granola, yogurt, dan buah segar. Contoh item stok habis.",TRUE
+P006,Tote Bag Kanvas,45000,https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=70,Merchandise,12,Tote bag kanvas tebal untuk kebutuhan harian.,TRUE
+P007,Stiker Pack,8000,https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=800&q=70,Merchandise,50,Paket stiker vinyl tahan air isi 10 pcs.,TRUE
+P008,Produk Nonaktif,5000,,Lainnya,10,Contoh produk nonaktif (tidak akan tampil).,FALSE

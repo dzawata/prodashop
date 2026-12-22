@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Produk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7V6a6 6 0 1 1 12 0v1"/><path d="M3 7h18l-1 14H4L3 7Z"/></svg>
+        </span>
+        <div>
+          <p class="brand-name" id="storeName">Prodashop</p>
+          <p class="brand-tag">Katalog Online</p>
+        </div>
+      </div>
+      <button class="cart-trigger" id="cartTrigger" aria-label="Buka keranjang">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.7L20 7H7"/></svg>
+        <span>Keranjang</span>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Belanja mudah, langsung via WhatsApp</p>
+        <h1>Pilih produk favoritmu</h1>
+        <p class="hero-sub">Tanpa daftar akun. Pilih barang, isi alamat, pesanan langsung kami proses.</p>
+      </div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Katalog</p>
+            <h2>Semua Produk</h2>
+          </div>
+          <p class="product-count" id="productCount"></p>
+        </div>
+        <div class="filters" id="categoryFilters">
+          <button class="filter-btn active" data-category="all">Semua</button>
+        </div>
+        <div class="product-grid" id="productGrid">
+          <div class="loading-state" id="loadingState">
+            <span class="spinner"></span>
+            <p>Memuat produk...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><span id="footerStoreName">Prodashop</span> &middot; Katalog online</p>
+      <p class="footer-note">Pesanan diproses manual via WhatsApp</p>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Keranjang belanja">
+      <div class="drawer-header">
+        <h2>Keranjang</h2>
+        <button class="icon-btn" id="closeCart" aria-label="Tutup keranjang">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="cartItems">
+        <div class="empty-cart" id="emptyCart">
+          <div class="empty-cart-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 7V6a6 6 0 1 1 12 0v1"/><path d="M3 7h18l-1 14H4L3 7Z"/></svg>
+          </div>
+          <p class="empty-cart-title">Keranjang masih kosong</p>
+          <p class="empty-cart-sub">Yuk, pilih produk dulu.</p>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <div class="cart-total-row">
+          <span>Total</span>
+          <span class="cart-total" id="cartTotal">Rp0</span>
+        </div>
+        <button class="btn-primary btn-block" id="btnCheckout" disabled>Lanjut ke Checkout</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-overlay" id="checkoutOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Checkout">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Checkout</p>
+          <h2>Lengkapi pesanan</h2>
+        </div>
+        <button class="icon-btn" id="closeCheckout" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="checkoutForm" novalidate>
+          <div class="form-layout">
+            <div class="form-col">
+              <h3 class="form-section-title">Data Pemesan</h3>
+              <div class="field">
+                <label for="custName">Nama lengkap <span class="req">*</span></label>
+                <input type="text" id="custName" name="name" required placeholder="Nama Anda" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="custPhone">No. HP / WhatsApp <span class="req">*</span></label>
+                <input type="tel" id="custPhone" name="phone" required placeholder="08xxxxxxxxxx" autocomplete="tel" inputmode="tel">
+              </div>
+              <div class="field">
+                <label for="custAddress">Alamat lengkap <span class="req">*</span></label>
+                <textarea id="custAddress" name="address" required rows="3" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota"></textarea>
+              </div>
+
+              <h3 class="form-section-title">Lokasi Pengiriman <span class="req">*</span></h3>
+              <p class="field-hint">Klik peta untuk menandai lokasi pengiriman.</p>
+              <div class="map-wrap">
+                <div id="map"></div>
+              </div>
+              <div class="location-row">
+                <span class="location-coords" id="locationCoords">Belum memilih lokasi</span>
+                <button type="button" class="btn-ghost btn-small" id="btnMyLocation">Gunakan lokasi saya</button>
+              </div>
+              <input type="hidden" id="custLat" name="lat">
+              <input type="hidden" id="custLng" name="lng">
+              <!-- honeypot anti-spam -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+              </div>
+
+              <h3 class="form-section-title">Metode Pembayaran <span class="req">*</span></h3>
+              <div class="radio-group">
+                <label class="radio-card">
+                  <input type="radio" name="payment" value="COD" checked>
+                  <span class="radio-card-body">
+                    <span class="radio-card-title">COD</span>
+                    <span class="radio-card-desc">Bayar di tempat saat pesanan tiba</span>
+                  </span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="payment" value="Transfer Manual">
+                  <span class="radio-card-body">
+                    <span class="radio-card-title">Transfer Manual</span>
+                    <span class="radio-card-desc">Transfer ke rekening, konfirmasi via WhatsApp</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="custNote">Catatan (opsional)</label>
+                <textarea id="custNote" name="note" rows="2" placeholder="Catatan untuk penjual"></textarea>
+              </div>
+            </div>
+
+            <div class="form-col form-col-summary">
+              <h3 class="form-section-title">Ringkasan Pesanan</h3>
+              <div class="order-summary" id="orderSummary"></div>
+              <div class="summary-total-row">
+                <span>Total</span>
+                <span class="summary-total" id="summaryTotal">Rp0</span>
+              </div>
+              <p class="form-error" id="formError" role="alert" aria-live="polite"></p>
+              <button type="submit" class="btn-primary btn-block" id="btnSubmitOrder">
+                <span class="btn-label">Buat Pesanan &amp; Buka WhatsApp</span>
+              </button>
+              <p class="form-footnote">Pesanan akan disimpan dan WhatsApp admin akan terbuka dengan ringkasan pesanan.</p>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="successOverlay" aria-hidden="true">
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-label="Pesanan berhasil">
+      <div class="modal-body success-body">
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7 9 18l-5-5"/></svg>
+        </div>
+        <h2>Pesanan dibuat</h2>
+        <p class="success-id">ID Pesanan: <strong id="successOrderId"></strong></p>
+        <p class="success-msg">Pesanan Anda sudah tercatat. Silakan lanjutkan konfirmasi melalui WhatsApp admin.</p>
+        <div class="success-actions">
+          <a class="btn-primary" id="successWaLink" href="#" target="_blank" rel="noopener">Buka WhatsApp</a>
+          <button class="btn-ghost" id="closeSuccess">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
